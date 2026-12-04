@@ -186,7 +186,9 @@ export const projects: Project[] = [
         "Accessible down to 320px: an end-to-end test, including a long-word stress test, checks that no page scrolls sideways at 320px. axe-core accessibility checks run at desktop, 360px and 320px.",
       ],
       result:
-        "324 unit tests in 44 files, plus integration tests against a separate test database. The pages suite alone has 33 end-to-end checks covering accessibility, sideways scrolling, keyboard behavior and the sitemap. CI runs lint, typecheck, unit, integration, build, end-to-end with axe, and secret scanning. It fails if the data model changes without a migration, and a separate workflow deploys only the tested commit to Vercel. Total tests across all suites: [TOTAL TEST COUNT]. Lighthouse: [LIGHTHOUSE SCORES]. Usage: [SIGN-UPS / RSVPS / PAGE VIEWS].",
+        "324 unit tests in 44 files, plus integration tests against a separate test database. The pages suite alone has 33 end-to-end checks covering accessibility, sideways scrolling, keyboard behavior and the sitemap. CI runs lint, typecheck, unit, integration, build, end-to-end with axe, and secret scanning. It fails if the data model changes without a migration, and a separate workflow deploys only the tested commit to Vercel. Lighthouse scores 100 for accessibility, best practices and SEO on mobile and desktop, and 90+ for performance on mobile (measured Dec 2026).",
+      // TODO: add the total test count across all suites, and usage (sign-ups, RSVPs, page views) once there's traffic.
+      // Write a missing number as [LIKE THIS] and it shows up highlighted on the page.
       next: [
         "Move to nulaunchlabs.com once the DNS change is live.",
         "Make two-factor login required for admin accounts.",
@@ -341,7 +343,7 @@ export const experience = [
     location: "Boston, MA",
     caseStudy: "launch-labs",
     points: [
-      "Designed and built the Launch Labs website (Next.js, TypeScript, Payload CMS, PostgreSQL) for a ~8,000-student org, so non-technical officers publish events, teams, leadership and announcements without developer help.",
+      "Designed and built the Launch Labs website (Next.js, TypeScript, Payload CMS, PostgreSQL) for a ~4,000-student org, so non-technical officers publish events, teams, leadership and announcements without developer help.",
       "Built RSVPs with server-side capacity and duplicate checks (database transactions, per-event locking, unique constraints), and a double opt-in mailing list with rate limiting and a honeypot.",
       "Delivered a WCAG 2.1 AA front end that works down to 320px, verified with Playwright and axe-core in CI, with automated deploys to Vercel.",
     ],
