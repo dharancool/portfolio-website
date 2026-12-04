@@ -47,12 +47,8 @@ Netlify reads `netlify.toml`:
 - Build with `npm run build`, publish `out/`, on Node 22.
 - The old resume URL redirects to the new file.
 
-The contact form uses EmailJS and needs three environment variables set in Netlify (Site settings → Environment variables):
+The contact form uses **Netlify Forms**, so there are no keys or third-party accounts:
 
-```
-NEXT_PUBLIC_EMAILJS_SERVICE_ID
-NEXT_PUBLIC_EMAILJS_TEMPLATE_ID
-NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
-```
-
-The EmailJS template receives `from_name`, `from_email` and `message`.
+- Netlify registers the form from `public/__forms.html` at deploy time. Keep its field names in sync with `components/contact-form.tsx`.
+- One-time setup in the Netlify dashboard: **Forms → Enable form detection**, redeploy, then **Forms → Form notifications → Add notification → Email notification** to get each message by email.
+- Submissions only work on the deployed site, not on localhost.

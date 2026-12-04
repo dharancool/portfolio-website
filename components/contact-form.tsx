@@ -1,8 +1,10 @@
 "use client"
 
-/* Contact form, sent through EmailJS. Needs these env vars on Netlify:
-   NEXT_PUBLIC_EMAILJS_SERVICE_ID, NEXT_PUBLIC_EMAILJS_TEMPLATE_ID,
-   NEXT_PUBLIC_EMAILJS_PUBLIC_KEY. Template params: from_name, from_email, message.
+/* Contact form, handled by Netlify Forms. Netlify registers the form from
+   public/__forms.html at deploy time; this component posts to that file.
+   Submissions appear under Forms in the Netlify dashboard, and Netlify
+   emails each one to the address set in Forms -> Form notifications.
+   Only works on the deployed site, not on localhost.
 
    Validation is our own (noValidate), so errors show inline under each field
    in the site's style instead of the browser's default tooltip. */
@@ -16,9 +18,8 @@ type Field = "name" | "email" | "message"
 type Values = Record<Field, string>
 type Errors = Partial<Record<Field, string>>
 
-const SERVICE = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID
-const TEMPLATE = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID
-const PUBLIC_KEY = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY
+const FORM_NAME = "contact"
+const FORM_ENDPOINT = "/__forms.html"
 
 const EMPTY: Values = { name: "", email: "", message: "" }
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
@@ -74,29 +75,32 @@ export function ContactForm() {
       return
     }
 
-    if (!SERVICE || !TEMPLATE || !PUBLIC_KEY) {
-      setStatus({ kind: "error", message: `The form isn't set up yet. Please email me at ${profile.email}.` })
+    if (/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)) {
+      setStatus({ kind: "error", message: "The form only sends from the live site. Test it on gangatharan.netlify.app." })
       return
     }
 
     setStatus({ kind: "sending", message: "" })
     try {
-      const emailjs = (await import("@emailjs/browser")).default
-      await emailjs.send(
-        SERVICE,
-        TEMPLATE,
-        { from_name: values.name.trim(), from_email: values.email.trim(), message: values.message.trim() },
-        { publicKey: PUBLIC_KEY },
-      )
+      const res = await fetch(FORM_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          "form-name": FORM_NAME,
+          name: values.name.trim(),
+          email: values.email.trim(),
+          message: values.message.trim(),
+        }).toString(),
+      })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
       setValues(EMPTY)
       setErrors({})
       setAttempted(false)
       setStatus({ kind: "sent", message: "Thanks, your message is on its way. I'll reply by email." })
     } catch (err) {
-      // EmailJS rejects with { status, text }, e.g. 412 "Gmail_API: Invalid grant" when the
-      // Gmail connection needs reconnecting in the EmailJS dashboard. Log only that, no form data.
-      const { status: code, text } = (err ?? {}) as { status?: number; text?: string }
-      console.error(`Contact form: EmailJS error ${code ?? "unknown"}: ${text ?? String(err)}`)
+      // A 404 usually means form detection is off in Netlify (Forms -> Enable form detection).
+      // Log only the reason, never the form contents.
+      console.error(`Contact form: submission failed: ${err instanceof Error ? err.message : String(err)}`)
       setStatus({ kind: "error", message: `That didn't send. Please email me directly at ${profile.email}.` })
     }
   }
