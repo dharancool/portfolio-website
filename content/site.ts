@@ -86,7 +86,8 @@ export type Project = {
   stack: string[]
   categories: Category[]
   featured?: boolean
-  metric?: { value: string; label: string }
+  // `heading` names the number inside the case study (defaults to "Result").
+  metric?: { value: string; label: string; heading?: string }
   note?: string
   links: { live: string | null; github: string | null; video: string | null; writeup?: string | null }
   image?: { src: string; width: number; height: number; alt: string }
@@ -160,7 +161,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "TypeScript", "Payload CMS", "PostgreSQL", "Resend", "Upstash Redis", "Playwright", "Vercel"],
     categories: ["full-stack"],
     featured: true,
-    metric: { value: "324", label: "unit tests, plus integration and end-to-end suites" },
+    metric: { value: "~4,000", label: "students in the org the site serves", heading: "Scale" },
     note: "Built for a student org. The code is private and belongs to NU Launch Labs.",
     // TODO: switch to https://nulaunchlabs.com once that domain loads.
     links: { live: "https://launch-labs-site-jade.vercel.app/", github: null, video: null },

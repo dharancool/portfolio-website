@@ -132,7 +132,7 @@ export function CaseSheet() {
               <dl className="sheet-facts">
                 {shown.metric && (
                   <div className="sheet-fact sheet-fact--metric">
-                    <dt className="mono">Result</dt>
+                    <dt className="mono">{shown.metric.heading ?? "Result"}</dt>
                     <dd>
                       <span className="metric-value">{shown.metric.value}</span>
                       <span className="mono metric-label">{shown.metric.label}</span>
