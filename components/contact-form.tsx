@@ -92,7 +92,11 @@ export function ContactForm() {
       setErrors({})
       setAttempted(false)
       setStatus({ kind: "sent", message: "Thanks, your message is on its way. I'll reply by email." })
-    } catch {
+    } catch (err) {
+      // EmailJS rejects with { status, text }, e.g. 412 "Gmail_API: Invalid grant" when the
+      // Gmail connection needs reconnecting in the EmailJS dashboard. Log only that, no form data.
+      const { status: code, text } = (err ?? {}) as { status?: number; text?: string }
+      console.error(`Contact form: EmailJS error ${code ?? "unknown"}: ${text ?? String(err)}`)
       setStatus({ kind: "error", message: `That didn't send. Please email me directly at ${profile.email}.` })
     }
   }
