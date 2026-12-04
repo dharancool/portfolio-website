@@ -519,3 +519,41 @@
     display: none;
   }
 }
+
+/* Field labels, placeholders and inline errors */
+
+.field-label {
+  color: var(--text-2);
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: var(--text-2);
+  opacity: 0.6;
+}
+
+.field[data-invalid] {
+  background: var(--danger-soft);
+}
+
+.field[data-invalid] .field-label {
+  color: var(--danger);
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  color: var(--danger);
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  animation: field-error-in var(--d-2) var(--ease) both;
+}
+
+@keyframes field-error-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+}
