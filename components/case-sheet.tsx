@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import type React from "react"
-import { projects, type Project } from "@/content/site"
+import { projects, type Figure, type Project } from "@/content/site"
 import { ArrowRight, Close } from "@/components/icons"
 import { Pipeline } from "@/components/pipeline"
 import { hasLinks, ProjectLinks } from "@/components/project-links"
@@ -14,6 +14,48 @@ import { useSiteUI } from "@/components/site-ui"
 import { useAnimatedDialog } from "@/components/use-dialog"
 
 const studies = projects.filter((p) => p.caseStudy)
+
+/* "[LIKE THIS]" in content renders as a highlighted placeholder, so missing
+   numbers are obvious until they are filled in. */
+function Rich({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(\[[A-Z0-9 /&,.-]+\])/).map((part, i) =>
+        /^\[[A-Z0-9 /&,.-]+\]$/.test(part) ? (
+          <mark key={i} className="placeholder">
+            {part}
+          </mark>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}
+
+/* List item with an optional bold lead-in: "Lead: rest of the sentence". */
+function Point({ text }: { text: string }) {
+  const m = text.match(/^([^:]{3,48}):\s(.+)$/)
+  if (!m) return <li><Rich text={text} /></li>
+  return (
+    <li>
+      <strong className="sheet-lead">{m[1]}:</strong> <Rich text={m[2]} />
+    </li>
+  )
+}
+
+function Figures({ items }: { items: Figure[] }) {
+  return (
+    <>
+      {items.map((f) => (
+        <figure key={f.src} className="sheet-figure">
+          <img src={f.src} width={f.width} height={f.height} alt={f.alt} loading="lazy" decoding="async" />
+          <figcaption className="mono">{f.caption}</figcaption>
+        </figure>
+      ))}
+    </>
+  )
+}
 const DISMISS_PX = 110
 
 export function CaseSheet() {
@@ -59,6 +101,7 @@ export function CaseSheet() {
   const index = shown ? studies.findIndex((p) => p.id === shown.id) : -1
   const next = index >= 0 ? studies[(index + 1) % studies.length] : null
   const cs = shown?.caseStudy
+  const figs = (after: Figure["after"]) => <Figures items={(cs?.figures ?? []).filter((f) => f.after === after)} />
 
   return (
     <dialog ref={ref} className="overlay sheet" data-state={state} aria-labelledby="sheet-title" {...backdropProps}>
@@ -120,26 +163,30 @@ export function CaseSheet() {
                 </div>
               )}
             </header>
+            {figs("head")}
 
             <section className="sheet-section">
               <h3 className="sheet-h">Problem</h3>
               <p>{cs.problem}</p>
             </section>
+            {figs("problem")}
 
             <section className="sheet-section">
-              <h3 className="sheet-h">Approach</h3>
+              <h3 className="sheet-h">{cs.labels?.approach ?? "Approach"}</h3>
               <ul className="sheet-list">
                 {cs.approach.map((a) => (
-                  <li key={a}>{a}</li>
+                  <Point key={a} text={a} />
                 ))}
               </ul>
             </section>
+            {figs("approach")}
 
             <section className="sheet-section">
               <h3 className="sheet-h">Architecture</h3>
               <Pipeline nodes={cs.architecture.nodes} highlight={cs.architecture.highlight} size="lg" />
               <p className="mono sheet-caption">{cs.architecture.caption}</p>
             </section>
+            {figs("architecture")}
 
             {shown.image && (
               <figure className="sheet-figure">
@@ -155,18 +202,33 @@ export function CaseSheet() {
             )}
 
             <section className="sheet-section">
-              <h3 className="sheet-h">Key decisions</h3>
+              <h3 className="sheet-h">{cs.labels?.decisions ?? "Key decisions"}</h3>
               <ul className="sheet-list">
                 {cs.decisions.map((d) => (
-                  <li key={d}>{d}</li>
+                  <Point key={d} text={d} />
                 ))}
               </ul>
             </section>
+            {figs("decisions")}
 
             <section className="sheet-section">
               <h3 className="sheet-h">Result</h3>
-              <p>{cs.result}</p>
+              <p>
+                <Rich text={cs.result} />
+              </p>
             </section>
+            {figs("result")}
+
+            {cs.next && cs.next.length > 0 && (
+              <section className="sheet-section">
+                <h3 className="sheet-h">What I&apos;d do next</h3>
+                <ul className="sheet-list">
+                  {cs.next.map((n) => (
+                    <Point key={n} text={n} />
+                  ))}
+                </ul>
+              </section>
+            )}
 
             {shown.note && <p className="mono project-note">{shown.note}</p>}
 

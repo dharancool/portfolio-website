@@ -422,3 +422,28 @@
     transform: translateY(12px) scale(0.96);
   }
 }
+
+.sheet-head + .sheet-figure {
+  margin-top: var(--s4);
+}
+
+.sheet-figure figcaption {
+  padding: 10px var(--s2);
+  border-top: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.sheet-lead {
+  font-weight: var(--w-bold);
+}
+
+/* Missing numbers, e.g. [TOTAL TEST COUNT]. Fill them in before publishing. */
+.placeholder {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
